@@ -1,0 +1,15 @@
+# Recording guide
+
+Target length is 5:40. Rehearse with the mock test stack and two workers. Start the stack using the README's test command with `--scale worker=2`. Use fresh URLs by adding a query parameter such as `?demo=first` if they are already registered. Open Swagger at `http://localhost:8000/docs`. Keep a second terminal ready to run `docker compose -p uptime-test -f compose.yaml -f compose.test.yaml logs --tail 12 worker`. Review the [instructor's sample video](https://www.youtube.com/watch?v=51v8HHNzjPQ) before recording, and keep the working demonstration in your own recording.
+
+| Time | Screen and action | English speaking notes |
+|---|---|---|
+| 0:00–0:20 | Title and your name | Hi, I’m Yuxiang Wang. This is my individual project for CSCI 5253. I built a website uptime and performance monitoring service. |
+| 0:20–0:55 | Goals | The API lets a user register a URL, request a check immediately, and inspect results later. The system can also check a site periodically. The main design question was how to accept work quickly when the target website might take several seconds to respond. |
+| 0:55–1:50 | Architecture diagram | FastAPI handles REST requests. PostgreSQL stores websites, accepted jobs, and results. The scheduler reads due schedules and publishes JSON messages through RabbitMQ. Each worker claims a message and performs the HTTP request. Docker Compose starts the components and lets me add worker replicas without editing the API. |
+| 1:50–2:25 | Trace a manual check | A manual check returns a job ID as soon as the database accepts it. When the worker commits a result, it acknowledges the message. If a worker is interrupted, RabbitMQ can redeliver the work. The unique job ID prevents a second result for the same check. |
+| 2:25–2:55 | Tests | I ran Pytest against the full Compose stack. A controlled server returned 200, 404 and 500 responses, and a delayed endpoint tested the worker timeout. I also tested duplicate URLs and verified that periodic results appeared without a manual request. |
+| 2:55–4:45 | Live demo | Show the containers, then the API docs. Register `http://mock:8080/ok` and submit a check. Read the job ID and result. Point out the response time and the timestamp. Run a second check and read the history. Register `http://mock:8080/error`, submit a check, and show the 500 result classified as HTTP_ERROR. Open the worker logs and connect a job ID back to Swagger. |
+| 4:45–5:40 | Benchmark table and limitations | Explain the 100-job, 250-millisecond controlled workload, then compare throughput for one, two and four workers. Give the measured values and explain that the API test measured read requests independently of job completion. Close with the single-host limit and the potential scheduling, broker and database bottlenecks. |
+
+Before submitting, verify playback and duration, open the video link in a signed-out browser, verify instructor and TA access to the GitHub repository, and attach the PDF plus both URLs in Canvas. The requested private repository collaborators are `elgoodm`, `rezwan09`, and `VedMulik`.

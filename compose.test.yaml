@@ -1,0 +1,10 @@
+services:
+  api:
+    environment:
+      TEST_TARGET: mock:8080
+  worker:
+    environment:
+      TEST_TARGET: mock:8080
+  mock:
+    image: uptime-course:local
+    command: [python, -m, benchmarks.mock_server]
